@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<!-- Headless version of the upstream flying_gazebo_stereo_cam example:
+     robot_interface.launch (gzserver only) + flying_gazebo_stereo_cam.launch (without RViz)
+     + octomap_world_representation.launch. The basic_view_planner is started separately by
+     run_demo.sh because it reads its 'g' (go) command from stdin. -->
+<launch>
+  <arg name="viewspace" default="dome_48_views.txt"/>
+  <param name="/use_sim_time" value="true" />
+
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(find flying_gazebo_stereo_cam)/model/world.sdf"/>
+    <arg name="gui" value="false"/>
+    <arg name="headless" value="true"/>
+  </include>
+
+  <!-- pre-expanded at image build time by docker/make_urdf.sh (old xacro syntax, xacro.py removed) -->
+  <param name="robot_description" textfile="/ws/flying_stereo_cam.urdf"/>
+  <node pkg="gazebo_ros" type="spawn_model" name="spawn_robot" respawn="false" output="screen"
+        args="-param robot_description -urdf -x 0 -y -1 -z 0.4 -R 0 -P 0 -Y 1.570796327 -model flying_stereo_cam"/>
+
+  <include file="$(find flying_gazebo_stereo_cam)/launch/stereo_processing.launch" />
+
+  <node pkg="ig_active_reconstruction_ros" type="simple_viewspace_module" name="flying_gazebo_stereo_cam_viewspace_module" clear_params="true" output="screen">
+    <param name="viewspace_file_path" value="$(find flying_gazebo_stereo_cam)/config/$(arg viewspace)" />
+  </node>
+
+  <!-- respawn: the node throws if /gazebo/get_model_state is not up yet when it starts -->
+  <node pkg="flying_gazebo_stereo_cam" type="robot_interface" name="robot_interface" clear_params="true" output="screen" respawn="true" respawn_delay="5">
+    <param name="model_name" value="flying_stereo_cam" />
+    <param name="camera_frame_name" value="cam_pos" />
+    <param name="world_frame_name" value="world" />
+    <param name="sensor_in_topic" value="/camera/points2" />
+    <param name="sensor_out_name" value="world/pcl_input" />
+  </node>
+
+  <include file="$(find ig_active_reconstruction_octomap)/launch/octomap_world_representation.launch" />
+</launch>

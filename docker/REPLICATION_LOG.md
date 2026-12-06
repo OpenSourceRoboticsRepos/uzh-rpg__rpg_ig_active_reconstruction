@@ -113,7 +113,8 @@ truth excludes vertices below z = 2.5 cm (contact with the ground plane) and use
 ## How to reproduce
 
 ```
-cd /data/ecervera/OSRR/ICRA/2016/repos/uzh-rpg__rpg_ig_active_reconstruction
+git clone -b osrr-replication https://github.com/OpenSourceRoboticsRepos/uzh-rpg__rpg_ig_active_reconstruction.git
+cd uzh-rpg__rpg_ig_active_reconstruction
 docker build --progress=plain -t osrr/uzh-rpg__rpg_ig_active_reconstruction:demo .
 docker run --rm --name osrr_igar -e ROS_DOMAIN_ID=266 -v $PWD/out:/results osrr/uzh-rpg__rpg_ig_active_reconstruction:demo
 # subsets / shorter: -e IGS="OcclusionAwareIg Combined" -e MAX_CALLS=10 ; other view spaces: -e VIEWSPACE=dome_80_views.txt

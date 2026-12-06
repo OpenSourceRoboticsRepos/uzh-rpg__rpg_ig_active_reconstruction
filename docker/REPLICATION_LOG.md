@@ -6,21 +6,21 @@ url: https://github.com/uzh-rpg/rpg_ig_active_reconstruction
 commit: e1aa2cd
 paper: An information gain formulation for active volumetric 3D reconstruction
 languages: C++
-ros: ROS 1 Noetic (upstream: ROS Indigo)
+ros: "ROS 1 Noetic (upstream: ROS Indigo)"
 upstream_docker: none
 replication_files: CLAUDE.md, Dockerfile, .dockerignore, docker/demo.launch, docker/run_demo.sh, docker/eval_completeness.py, docker/make_urdf.sh
 base_image: osrf/ros:noetic-desktop-full
-gpu_required: no
+gpu_required: "no"
 data: bundled (Stanford bunny mesh + 48-view dome in example/flying_gazebo_stereo_cam)
 demo: headless gzserver (Xvfb, software GL) flying stereo camera around the bunny; for each of 7 IG formulations + the paper's Combined VI the basic_view_planner selects 20 NBVs from the 48-view dome; surface coverage vs. GT mesh (d_reg 8 mm) after every view
 run_command: docker build --progress=plain -t osrr/uzh-rpg__rpg_ig_active_reconstruction:demo . && docker run --rm --name osrr_igar -e ROS_DOMAIN_ID=266 -v $PWD/out:/results osrr/uzh-rpg__rpg_ig_active_reconstruction:demo
 result: partial
-result_detail: bunny, 8 IG variants x 20 views (CPU, ~2.5 min each): final surface coverage (8 mm) OA 93.3, UV 93.3, RSV 92.9, RSE 93.1, PC 90.2, VG 90.6, AE(Kriegel) 90.7, Combined 93.1 %; paper cs_max 89 %, small differences between VIs as in paper Fig. 5c
+result_detail: "bunny, 8 IG variants x 20 views (CPU, ~2.5 min each): final surface coverage (8 mm) OA 93.3, UV 93.3, RSV 92.9, RSE 93.1, PC 90.2, VG 90.6, AE(Kriegel) 90.7, Combined 93.1 %; paper cs_max 89 %, small differences between VIs as in paper Fig. 5c"
 fixes: OctoMap 1.7.2 built from source (code uses pre-1.8 node API getChild/setValue; Noetic base has 1.9); C++14 via CMAKE_CXX_FLAGS_RELEASE (upstream list(APPEND CMAKE_CXX_FLAGS) breaks with non-empty flags, PCL 1.10 needs C++14); old un-prefixed xacro macros patched in a copy and pre-expanded to URDF (xacro.py gone); headless launch without RViz/GUI; Xvfb for gzserver camera rendering; robot_interface respawn (dies if /gazebo/get_model_state not yet up); planner stdin 'g' fed by script; added coverage evaluator
 image_size: 4.72 GB
 build_minutes: 4
 work_minutes: 45
-date: 2026-12-06
+date: "2026-12-06"
 ---
 
 ## Summary
